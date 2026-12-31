@@ -1,0 +1,59 @@
+--- a/hyperflare_recipes/recipes/qwen38/checkpoint.py
++++ b/hyperflare_recipes/recipes/qwen38/checkpoint.py
+@@ -466,7 +466,7 @@
+     except ValueError as exc:
+         raise CheckpointError(str(exc)) from exc
+     compressed = is_compressed_tensors_quantization(config)
+-    allow_flexible_quant = compressed or not geometry.strict_frontend_hashes
++    allow_flexible_quant = True  # allow ModelOpt qwen4_exp checkpoints with FP8 PLE
+     allowed_ple_dtypes = (
+         (None, "fp8", "float8_e4m3fn", "nvfp4") if compressed else (None, "fp8", "nvfp4")
+     )
+@@ -505,6 +505,8 @@
+                     raise CheckpointError(f"missing required quantization declaration for {name}")
+                 continue
+             if name.endswith(".experts"):
++                if name.startswith("mtp.") and str(actual.get(name, {}).get("quant_algo", "")).startswith("FP8"):
++                    continue  # unused under --speculative-method dflash2
+                 fmt, mode = expert_format(actual, name)
+                 if name.startswith("mtp.") and fmt == "nvfp4_csf":
+                     raise CheckpointError("Qwen MTP experts require ordinary NVFP4 or MXFP4 storage")
+@@ -552,9 +554,11 @@
+     quantization=None,
+     geometry: QwenGeometry = QWEN38_GEOMETRY,
+ ) -> None:
+-    unmatched = set(tensors)
++    unmatched = {n for n in tensors if not n.startswith("mtp.")}
+     max_csf_elements = geometry.moe_intermediate_size * (geometry.hidden_size // 16)
+     for name, dtype, shape in qwen38.expected_tensors(quantization, geometry):
++        if name.startswith("mtp."):
++            continue
+         tensor = tensors.get(name)
+         if tensor is None:
+             raise CheckpointError(f"missing required tensor: {name}")
+--- a/hyperflare_recipes/recipes/qwen38/ple.py
++++ b/hyperflare_recipes/recipes/qwen38/ple.py
+@@ -1039,15 +1039,18 @@
+                 ),
+                 invocation=short_conv.invocation_from_tensors(**args),
+             )
+-            self.convolution_binding = self._prepare_binding(
++            from hyperflare_recipes.components.recurrent import prepare_sequence_binding
++
++            self.convolution_binding = prepare_sequence_binding(
+                 self.convolution_plan,
+                 args,
+-                session,
+-                f"{name}.convolution",
+-                short_conv.bind,
++                session=session,
++                name=f"{name}.convolution",
++                public_bind=short_conv.bind,
++                mode=mode,
+                 bind_plan=True,
+-                attribute="convolution_binding",
+                 workspace=workspace,
++                set_binding=lambda binding: setattr(self, "convolution_binding", binding),
+             )
+         else:
+             self.convolutions = tuple(PreparedPLEConvolution(module, part.scratch, convolution_state,

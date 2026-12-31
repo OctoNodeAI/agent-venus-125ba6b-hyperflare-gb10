@@ -1,0 +1,22 @@
+OctoNodeAI — Agent-Venus-125BA6B DFlash-2 + MXFP8 + CSF HyperFlare Build Pack (GB10)
+Copyright 2026 OctoNodeAI
+
+This repository provides scripts, documentation, and minimal isolated
+compatibility patches to export `wzy2786/Agent-Venus-125BA6B-NVFP4` with
+`incoai/Qwen3.8-Flash-Next-DFlash2` using NVIDIA HyperFlare on GB10 (SM121).
+
+It does NOT redistribute model weights. Please review and comply with the
+licenses of the upstream projects and checkpoints referenced by these scripts:
+
+- wzy2786/Agent-Venus-125BA6B-NVFP4 (Qwen Community License 1.0)
+  https://huggingface.co/wzy2786/Agent-Venus-125BA6B-NVFP4
+  NOTE: Commercial Model-as-a-Service (MaaS) or standalone AI Work Assistant
+  products require a separate license from Qwen (model-business@notice.qwencloud.com).
+- incoai/Qwen3.8-Flash-Next-DFlash2 (Apache-2.0, draft model)
+  https://huggingface.co/incoai/Qwen3.8-Flash-Next-DFlash2
+- NVIDIA/hyperflare-inference (Apache-2.0, v0.8.0, 73a95ac8c240535f869a648079dcdf17b6620189)
+  https://github.com/NVIDIA/hyperflare-inference
+- local-inference-lab/hyperflare-blackwell-recipes (Apache-2.0, 2bbdfb347d726d26f37083049ef38ed71ca7cbae)
+  https://github.com/local-inference-lab/hyperflare-blackwell-recipes
+- local-inference-lab/flashinfer (Apache-2.0, 5d81c9e41ce3833c0595c03ccec34284ab152c31)
+  https://github.com/local-inference-lab/flashinfer

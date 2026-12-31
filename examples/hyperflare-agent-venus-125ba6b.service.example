@@ -1,0 +1,28 @@
+[Unit]
+Description=Agent-Venus-125BA6B NVFP4 DFlash-2 + MXFP8 + CSF HyperFlare (GB10)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/path/to/work
+LimitMEMLOCK=infinity
+Environment=CUDA_VISIBLE_DEVICES=0
+ExecStart=/usr/bin/flare run OctoNodeAI/Agent-Venus-125BA6B-NVFP4-DFlash2-FLARE \
+  --config /path/to/work/config.toml \
+  --gpus 0 \
+  --host 127.0.0.1 \
+  --port 8006 \
+  --no-advertise \
+  --served-model-name agent-venus-125ba6b \
+  --max-concurrency 6 \
+  --memory-limit 100G \
+  --embedding-table-storage disk \
+  --embedding-table-cache-size 5G \
+  --prefix-cache-disk /path/to/work/prefix \
+  --prefix-cache-disk-limit 64G
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

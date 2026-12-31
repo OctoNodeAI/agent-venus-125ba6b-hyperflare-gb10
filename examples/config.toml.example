@@ -1,0 +1,13 @@
+[server]
+advertise = false
+
+[paths]
+hub_cache = "/path/to/huggingface/hub"
+core_cache = "/path/to/work/cores"
+kernel_cache = "/path/to/work/kernels"
+export_staging = "/path/to/work/staging"
+prefix_cache = "/path/to/work/prefix"
+
+[prefix_cache]
+memory = "0"
+disk_limit = "64G"
